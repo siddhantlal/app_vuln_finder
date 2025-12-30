@@ -49,7 +49,7 @@ function App() {
       const formData = new FormData();
       formData.append('data', file);
 
-      const res = await fetch('https://siddhantlal103-n8n-main.hf.space/webhook-test/upload_bin', {
+      const res = await fetch('https://siddhantlal103-n8n-main.hf.space/webhook/upload_bin', {
         method: 'POST',
         body: formData,
       });
