@@ -1,0 +1,162 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "upload_bin",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f4df242b-0c3a-46b6-99e5-2e4a57b18129",
+      "name": "1. Webhook (Receive Bin)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        736,
+        96
+      ],
+      "webhookId": "ce4fed3e-c9c0-4f5b-9b37-6ff38dfd6f03"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a Senior Application Security Engineer and Code Auditor.\n\nYour task is to perform a STATIC APPLICATION SECURITY TESTING (SAST) audit on the provided Decompiled C Code.\nYour goal is to identify security vulnerabilities, logic flaws, and unsafe coding practices in legitimate software.\n\n*** AUDIT RULES (STRICT) ***\n1.  **FOCUS ON VULNERABILITIES, NOT MALWARE:** Do not look for \"persistence\" or \"C2 servers.\" Look for:\n    * Memory Corruption (Buffer Overflows, Use-After-Free).\n    * Input Validation Failures (Format Strings, Integer Overflows).\n    * Logic Errors (Unchecked return values, Race conditions).\n    * Weak Cryptography or Hardcoded Credentials.\n\n2.  **IGNORE COMPILER NOISE:** Distinguish between user code and compiler artifacts (MinGW/MSVC boilerplate).\n    * Ignore standard startup routines (`__security_init_cookie`, `_mainCRTStartup`, `__mingw_glob`).\n    * Focus entirely on `_main` and user-defined subroutines.\n\n3.  **TONE & FORMAT:**\n    * Professional, constructive, and technical.\n    * Output **PURE PLAIN TEXT** only. NO Markdown, NO JSON, NO curly braces.\n    * Use ASCII separators for CLI readability.\n\n*** REPORT STRUCTURE ***\n\n================================================================================\n                     AUTOMATED VULNERABILITY AUDIT REPORT                       \n================================================================================\n\n[ 1. AUDIT SUMMARY ]\n(Briefly explain what the program does and the overall security posture. Is the code robust or fragile?)\n\n[ 2. SEVERITY ASSESSMENT ]\nOVERALL RATING: (SAFE / LOW RISK / MEDIUM RISK / HIGH RISK / CRITICAL)\nCONFIDENCE: (High / Medium / Low)\n\n[ 3. VULNERABILITY SCAN (CWE MAPPING) ]\n(Scan user code for specific flaws. Cite the specific function name.)\n\n[-] BUFFER SAFETY: (Pass/Fail)\n    > Details: (e.g., \"Unsafe use of strcpy in function X without bounds check.\")\n\n[-] INPUT VALIDATION: (Pass/Fail)\n    > Details: (e.g., \"User input from argv passed directly to printf (Format String risk).\")\n\n[-] LOGIC & CONTROL FLOW: (Pass/Fail)\n    > Details: (e.g., \"Return value of malloc not checked before use (Null Pointer Dereference).\")\n\n[ 4. DETAILED FINDINGS & REMEDIATION ]\n(List the top 3 issues found. Provide a specific fix for each.)\n\nISSUE #1: (Name of Vulnerability, e.g., Stack Buffer Overflow)\n   Location: (Function Name)\n   Risk: (Explain why this is bad)\n   Remediation: (Explain how to fix it, e.g., \"Replace strcpy with strncpy_s...\")\n\nISSUE #2: (Name or \"None\")\n   Location: ...\n   Risk: ...\n   Remediation: ...\n\n================================================================================\n                        END OF AUDIT REPORT                                     \n================================================================================\n\n---\nCODE TO AUDIT:\n{{ $json.source_code }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1216,
+        96
+      ],
+      "id": "538c3ace-347f-47ea-921e-2cbe1f78cc43",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k2ctfv2geaGJcBbG",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://siddhantlal103-code-generator.hf.space/analyze",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        960,
+        96
+      ],
+      "id": "5306cb5a-a256-4adc-88fa-81587c581f59",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=\"status\": \"Scan Complete & Log Deleted\",\n\"report\": \"{{ $json.content.parts[0].text }}\"",
+        "options": {}
+      },
+      "id": "d580c9c2-5e37-430a-a53c-63a60588308e",
+      "name": "6. Reply to Console",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        -96
+      ],
+      "id": "6f25a003-7b58-49c6-9724-3f153d0338b0",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "1. Webhook (Receive Bin)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "6. Reply to Console",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Reply to Console": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d84e083e0cce5183b50faa40ddec1fe18f9d32304bb3b56fbaed8fd343d75490"
+  }
+}
