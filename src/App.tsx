@@ -79,8 +79,8 @@ function App() {
       <div className="container mx-auto px-4 py-16">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-slate-800 mb-2">File Upload</h1>
-            <p className="text-slate-600">Upload a file to the webhook and view the response</p>
+            <h1 className="text-4xl font-bold text-slate-800 mb-2">VulnScanner</h1>
+            <p className="text-slate-600">Future of security Audits</p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-lg p-8 mb-6">
