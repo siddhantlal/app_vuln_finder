@@ -13,8 +13,8 @@ An automated **Static Application Security Testing (SAST)** and reverse engineer
 * **Automated Decompilation:** Leverages **Headless Ghidra** inside a Docker container to strip binaries to C pseudo-code without user intervention.
 * **AI-Powered Vulnerability Scanning:** Uses **Gemini 1.5** to detect logic flaws, buffer overflows (CWE-121), and insecure API usage that regex scanners often miss.
 * **Smart Filtering:** Custom prompt engineering filters out standard compiler boilerplate (MinGW/CRT artifacts) to reduce false positives.
-* **Real-Time Linear Analysis:** Streamlined architecture that processes files and returns ISO-standard reports instantly to the frontend without persistent storage overhead.
-* **Interactive Frontend:** A clean **React.js** interface allows users to upload files and view real-time analysis reports via Webhooks.
+* **Real-Time Linear Analysis:** Streamlined architecture that processes files and returns ISO-standard reports instantly to the frontend.
+* **Interactive Frontend:** A clean **React.js (Vite)** interface allows users to upload files and view real-time analysis reports via Webhooks.
 
 ---
 
@@ -22,7 +22,7 @@ An automated **Static Application Security Testing (SAST)** and reverse engineer
 
 | Component | Technology |
 | :--- | :--- |
-| **Frontend** | React.js, Tailwind CSS (Hosted on Vercel) |
+| **Frontend** | React.js, Tailwind CSS, Vite (Hosted on Vercel) |
 | **Orchestration** | n8n Workflow Automation |
 | **Analysis Engine** | Ghidra (Headless), Java, Python (FastAPI) |
 | **Infrastructure** | Docker, Hugging Face Spaces (Linux Containers) |
@@ -38,31 +38,38 @@ An automated **Static Application Security Testing (SAST)** and reverse engineer
 * Google Gemini API Key
 
 ### 1. Analysis Engine (Backend)
-The decompiler runs as a Dockerized API service.
+The decompiler runs as a Dockerized API service found in the `backend/` directory.
 
 ```bash
-# Clone the repository
-git clone [https://github.com/siddhantlal/app_vulnfinder.git](https://github.com/siddhantlal/app_vulnfinder.git)
-cd app_vulnfinder/backend
+# Navigate to the backend folder
+cd backend
 
-# Build the Docker image (Includes Ghidra & Java dependencies)
+# Build the Docker image (Includes Ghidra, Java & Python dependencies)
 docker build -t ghidra-server .
 
 # Run the container locally
 docker run -p 7860:7860 ghidra-server
 ```
 
-### 2. Frontend (React)
+### 2. Frontend (React + Vite)
+The user interface is located in the `frontend/` directory.
+
 ```bash
+# Navigate to the frontend folder
 cd ../frontend
+
+# Install dependencies
 npm install
-npm start
+
+# Start the development server
+npm run dev
 ```
 
 ### 3. Workflow (n8n)
-1.  Import the `workflow.json` file found in the `/n8n` folder of this repo.
-2.  Set your Credentials in n8n for **Google Gemini**.
-3.  Update the **Webhook URL** in the React Frontend (`App.tsx`) to match your n8n Production URL.
+1.  Locate the `workflow.json` file inside the `n8n/` folder of this repository.
+2.  Import this file into your **n8n** instance.
+3.  Set your Credentials in n8n for **Google Gemini**.
+4.  Update the **Webhook URL** in the React Frontend (`src/App.tsx`) to match your n8n Production URL.
 
 ---
 
